@@ -21,16 +21,8 @@ jobs:
                 cache: maven
             - name: Build app with maven
               run: mvn -B package -DskipTests
-            - name: See previous folders
-              run: |
-                cd target
-                ls -la
             - name: Run tests
               run: mvn test
-            - name: See generated folders
-              run: |
-                cd target
-                ls -la
             - name: Upload test results
               uses: actions/upload-artifact@v7
               with:
