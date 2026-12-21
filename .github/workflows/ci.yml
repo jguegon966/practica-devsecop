@@ -1,0 +1,93 @@
+name: CI
+on:
+    push:
+        branches: 
+            - main
+    pull_request:
+        branches:
+            - main
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        permissions:
+            packages: write
+        steps:
+            - uses: actions/checkout@v7
+            - name: Build project with Java 17
+              uses: actions/setup-java@v6
+              with:
+                distribution: temurin
+                java-version: 17
+                cache: maven
+            - name: Build app with maven
+              run: mvn -B package -DskipTests
+            - name: See previous folders
+              run: |
+                cd target
+                ls -la
+            - name: Run tests
+              run: mvn test
+            - name: See generated folders
+              run: |
+                cd target
+                ls -la
+            - name: Upload test results
+              uses: actions/upload-artifact@v7
+              with:
+                name: test-results-reports
+                path: |
+                    target/surefire-reports/
+                    target/site/
+            - name: Setup Docker Build 
+              if: github.ref == 'refs/heads/main'
+              uses: docker/setup-buildx-action@v4
+            - name: Login to Github Container Registry
+              if: github.ref == 'refs/heads/main'
+              uses: docker/login-action@v4
+              with:
+                registry: ghcr.io
+                username: ${{ github.actor }}
+                password: ${{ secrets.GITHUB_TOKEN }}
+            - name: Prepare Docker metadata
+              if: github.ref == 'refs/heads/main'
+              id: metadata
+              uses: docker/metadata-action@v6
+              with:
+                images: ghcr.io/${{ github.repository }}/holamundo
+                tags: |
+                    type=raw, value=latest
+                    type=sha,prefix=
+            - name: Push Docker image to GHCR
+              if: github.ref == 'refs/heads/main'
+              uses: docker/build-push-action@v7
+              with:
+                context: .
+                push: true
+                tags: ${{ steps.metadata.outputs.tags }}
+
+    codeql:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            security-events: write
+        steps:
+            - uses: actions/checkout@v7
+            - name: Build project with Java 17
+              uses: actions/setup-java@v6
+              with:
+                distribution: temurin
+                java-version: 17
+                cache: maven
+            - name: Initialize CodeQL
+              uses: github/codeql-action/init@v4
+              with:
+                languages: java
+                queries: security-and-quality
+            - name: Build project for CodeQL
+              run: mvn -B package
+            - name: CodeQL analysis
+              uses: github/codeql-action/analyze@v4
+            
+
+
+    
