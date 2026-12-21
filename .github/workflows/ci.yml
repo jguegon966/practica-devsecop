@@ -69,6 +69,8 @@ jobs:
     codeql:
         needs: build
         runs-on: ubuntu-latest
+        permissions:
+            security-events: write
         steps:
             - uses: actions/checkout@v7
             - name: Build project with Java 17
