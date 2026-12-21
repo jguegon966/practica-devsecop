@@ -66,5 +66,27 @@ jobs:
                 push: true
                 tags: ${{ steps.metadata.outputs.tags }}
 
+    codeql:
+        needs: build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Build project with Java 17
+              uses: actions/setup-java@v6
+              with:
+                distribution: temurin
+                java-version: 17
+                cache: maven
+            - name: Initialize CodeQL
+              uses: github/codeql-action/init@v4
+              with:
+                languages: java
+                queries: security-and-quality
+            - name: Build project for CodeQL
+              run: mvn -B package
+            - name: CodeQL analysis
+              uses: github/codeql-action/analyze@v4
+            
+
 
     
