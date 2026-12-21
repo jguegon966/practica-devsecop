@@ -11,6 +11,8 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        permissions:
+            packages: write
         steps:
             - uses: actions/checkout@v7
             - name: Build project with Java 17
@@ -55,7 +57,7 @@ jobs:
                     type=raw, value=latest
                     type=sha,prefix=
             - name: Push Docker image to GHCR
-              uses: docker/build-push-action@v6
+              uses: docker/build-push-action@v7
               with:
                 context: .
                 push: true
