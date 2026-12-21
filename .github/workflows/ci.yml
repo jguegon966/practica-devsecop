@@ -23,6 +23,10 @@ jobs:
               run: mvn -B package -DskipTests
             - name: Run tests
               run: mvn test
+            - name: See generated folders
+              run: |
+                cd target
+                ls -la
             - name: Upload test results
               uses: actions/upload-artifact@v7
               with:
