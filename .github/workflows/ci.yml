@@ -35,6 +35,30 @@ jobs:
               uses: actions/upload-artifact@v7
               with:
                 name: test-results-reports
-                path: target/surefire-reports/
+                path: |
+                    target/surefire-reports/
+                    target/site/
+            - name: Setup Docker Build 
+              uses: docker/setup-buildx-action@v4
+            - name: Login to Github Container Registry
+              uses: docker/login-action@v4
+              with:
+                registry: ghcr.io
+                username: ${{ github.actor }}
+                password: ${{ secrets.GITHUB_TOKEN }}
+            - name: Prepare Docker metadata
+              id: metadata
+              uses: docker/metadata-action@v6
+              with:
+                images: ghcr.io/${{ github.repository }}/holamundo
+                tags: |
+                    type=raw, value=latest
+                    type=sha,prefix=
+            - name: Push Docker image to GHCR
+              uses: docker/build-push-action@v6
+              with:
+                context: .
+                push: true
+                tags: ${{ steps.metadata.outputs.tags }}
 
     
